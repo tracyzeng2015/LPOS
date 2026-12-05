@@ -82,6 +82,15 @@ PostgreSQL（每服務獨立 Schema）+ Redis（事件 seq、快取）
 | 部署 | K8S：每服務獨立 Deployment、HPA；PostgreSQL 以 StatefulSet/雲端託管 | 可用性目標 99.9% |
 | 觀測 | OpenTelemetry + trace_id 貫穿（API/事件/支付/發票/列印/補傳） | 補全「非功能需求 6」 |
 
+### 2.4 構建與發布環境（已定）
+
+| 項目 | 值 |
+| --- | --- |
+| 鏡像構建環境 | **training-zeng**（容器鏡像在此環境構建） |
+| 對外入口 | **test-zeng.hkitcloud.net**（測試環境 Ingress host，所有對外 API 與 POS 前端經此入口） |
+
+> 後續 CI/CD 管線、K8S manifests（Ingress/Service/Deployment）與 gRPC-Gateway 的對外路由都以此入口為準；正式環境域名另定。
+
 ---
 
 ## 3. 功能模塊清單（補全後）
