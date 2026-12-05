@@ -96,6 +96,8 @@ PostgreSQL（每服務獨立 Schema）+ Redis（事件 seq、快取）
 > 測試容器資產已備於 `deploy/`：`docker/`（Dockerfile.api、Dockerfile.web、nginx.conf）與 `k8s/`（namespace、ConfigMap/Secret 範本、PostgreSQL StatefulSet、Redis、API/Web Deployment、Ingress），目標 namespace 皆為 training-build。已驗證 CCE 可直接拉取 mcr.microsoft.com 與 docker.io 基礎鏡像（dotnet sdk 10.0、node、postgres、redis、rabbitmq 均可在叢集啟動）。
 >
 > 權限注意：目前 kubeconfig 的 ServiceAccount（`training-zeng:zeng`）在 training-build 只有讀取權，沒有建立 Deployment 權限（建立權僅在 training-zeng）。部署測試資源前需由管理者補授 training-build 的 RBAC，或改用對應 kubeconfig。
+>
+> 驗證部署狀態（2026-12-05）：已於 **training-zeng** 完成鏈路驗證部署（postgres/redis/web 三 Pod Running，web 為 nginx-unprivileged 佔位頁）；Ingress 採 `ingressClassName: nginx`（此叢集為 nginx ingress controller，非 ELB ingress），域名 test-zeng.hkitcloud.net HTTP/HTTPS 皆已通。training-zeng 與 training-build 皆強制 PodSecurity restricted，所有 manifests 已加 `runAsNonRoot`、降權與 seccompProfile；web 前端正式鏡像改用 nginx-unprivileged（8080）。
 
 ---
 

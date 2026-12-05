@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lpos-ingress
+  namespace: training-zeng
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: test-zeng.hkitcloud.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lpos-web
+                port:
+                  number: 80

@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lpos-web
+  namespace: training-zeng
+spec:
+  selector:
+    app: lpos-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lpos-web
+  namespace: training-zeng
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lpos-web
+  template:
+    metadata:
+      labels:
+        app: lpos-web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          # PodSecurity restricted 下不能用官方 nginx（需 root 綁 80 port）；
+          # 正式前端鏡像構建前，先用 nginx-unprivileged（8080、非 root）佔位驗證鏈路
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: page
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+      volumes:
+        - name: page
+          configMap:
+            name: lpos-web-page

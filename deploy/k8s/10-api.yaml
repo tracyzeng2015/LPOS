@@ -27,11 +27,20 @@ spec:
       labels:
         app: lpos-api
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: api
           # 鏡像在 training-zeng 環境構建後推送至華為雲 SWR，IMAGE 由 CI 替換
           image: swr.region.myhuaweicloud.com/org/lpos-api:test
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           ports:
             - name: http
               containerPort: 8080
