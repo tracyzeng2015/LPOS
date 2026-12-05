@@ -1,0 +1,23 @@
+# LocalPOS 後端（ASP.NET Core 10 / ABP）容器化
+# 用法：docker build -f deploy/docker/Dockerfile.api -t lpos-api:test .
+# 備註：ABP 模組骨架（M0）產生後，將 PROJECT 與 APP_DLL 改為實際專案路徑與輸出 dll
+
+ARG PROJECT=src/Lpos.Api/Lpos.Api.csproj
+ARG APP_DLL=Lpos.Api.dll
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG PROJECT
+WORKDIR /src
+COPY . .
+RUN dotnet restore "${PROJECT}"
+RUN dotnet publish "${PROJECT}" -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+ARG APP_DLL
+ENV APP_DLL=${APP_DLL} \
+    ASPNETCORE_URLS=http://+:8080 \
+    DOTNET_ENVIRONMENT=Testing
+WORKDIR /app
+COPY --from=build /app/publish .
+EXPOSE 8080 50051
+ENTRYPOINT ["sh", "-c", "dotnet $APP_DLL"]

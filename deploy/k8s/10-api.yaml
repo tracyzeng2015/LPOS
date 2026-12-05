@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lpos-api
+  namespace: training-build
+spec:
+  selector:
+    app: lpos-api
+  ports:
+    - name: http
+      port: 8080
+    - name: grpc
+      port: 50051
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lpos-api
+  namespace: training-build
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lpos-api
+  template:
+    metadata:
+      labels:
+        app: lpos-api
+    spec:
+      containers:
+        - name: api
+          # 鏡像在 training-zeng 環境構建後推送至華為雲 SWR，IMAGE 由 CI 替換
+          image: swr.region.myhuaweicloud.com/org/lpos-api:test
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: grpc
+              containerPort: 50051
+          envFrom:
+            - configMapRef:
+                name: lpos-config
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

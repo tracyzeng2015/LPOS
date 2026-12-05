@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: lpos-redis
+  namespace: training-build
+spec:
+  selector:
+    app: lpos-redis
+  ports:
+    - name: redis
+      port: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lpos-redis
+  namespace: training-build
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lpos-redis
+  template:
+    metadata:
+      labels:
+        app: lpos-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi

@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lpos-ingress
+  namespace: training-build
+  annotations:
+    # CCE 上使用 ELB Ingress 時改為對應 class（如 elb）並補充其 annotation
+    kubernetes.io/ingress.class: "nginx"
+spec:
+  rules:
+    - host: test-zeng.hkitcloud.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lpos-web
+                port:
+                  number: 80
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: lpos-api
+                port:
+                  number: 8080
+          # POS 事件通道（gRPC Server Streaming）；CCE Ingress 需支援長連線
+          - path: /pos/v1/events
+            pathType: Prefix
+            backend:
+              service:
+                name: lpos-api
+                port:
+                  number: 8080

@@ -87,9 +87,15 @@ PostgreSQL（每服務獨立 Schema）+ Redis（事件 seq、快取）
 | 項目 | 值 |
 | --- | --- |
 | 鏡像構建環境 | **training-zeng**（容器鏡像在此環境構建） |
+| 測試環境 | **華為雲 CCE**，測試 namespace：**training-build** |
+| 鏡像倉庫 | 華為雲 SWR（`swr.<region>.myhuaweicloud.com/<org>/…`，組織與區域待確認）；鏡像在 training-zeng 構建後推送至此，CCE 由此拉取 |
 | 對外入口 | **test-zeng.hkitcloud.net**（測試環境 Ingress host，所有對外 API 與 POS 前端經此入口） |
 
 > 後續 CI/CD 管線、K8S manifests（Ingress/Service/Deployment）與 gRPC-Gateway 的對外路由都以此入口為準；正式環境域名另定。
+>
+> 測試容器資產已備於 `deploy/`：`docker/`（Dockerfile.api、Dockerfile.web、nginx.conf）與 `k8s/`（namespace、ConfigMap/Secret 範本、PostgreSQL StatefulSet、Redis、API/Web Deployment、Ingress），目標 namespace 皆為 training-build。已驗證 CCE 可直接拉取 mcr.microsoft.com 與 docker.io 基礎鏡像（dotnet sdk 10.0、node、postgres、redis、rabbitmq 均可在叢集啟動）。
+>
+> 權限注意：目前 kubeconfig 的 ServiceAccount（`training-zeng:zeng`）在 training-build 只有讀取權，沒有建立 Deployment 權限（建立權僅在 training-zeng）。部署測試資源前需由管理者補授 training-build 的 RBAC，或改用對應 kubeconfig。
 
 ---
 
